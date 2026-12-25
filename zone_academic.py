@@ -42,12 +42,17 @@ def build_academic_core(mats, bio):
     z3 = 7.75
 
     off.box_bounds(158.0, 34.6, z0, 186.0, 57.9, z1, "concrete_dark")
+    # Side exterior timber veranda decks & stilt columns supporting the cantilevered 2F Office wings
+    # (Exact match to Screenshot 2569-06-26: 2F floor beam & timber wall rest directly ON TOP of these columns!)
     for side in (-1.0, 1.0):
         vx0 = 156.2 if side < 0 else 185.5
         vx1 = 158.5 if side < 0 else 187.8
-        off.box_bounds(vx0, 37.5, z1 - 0.12, vx1, 55.0, z1, "wood_deck")
-        for py in (38.0, 42.0, 46.0, 50.0, 54.5):
-            off.box((vx0 + vx1) * 0.5 + side * 0.8, py, (z0 + z2) * 0.5, 0.26, 0.26, z2 - z0, "concrete_raw")
+        col_x = 156.45 if side < 0 else 187.55
+        off.box_bounds(vx0, 37.0, z1 - 0.14, vx1, 55.6, z1, "wood_deck")
+        for py in (37.2, 41.8, 46.4, 51.0, 55.4):
+            off.box(col_x, py, (z0 + z2) * 0.5, 0.28, 0.28, z2 - z0, "concrete_raw")
+        # Horizontal exposed-concrete tie beam along the top of the veranda columns supporting 2F!
+        off.box_bounds(col_x - 0.16, 37.0, z2 - 0.28, col_x + 0.16, 55.6, z2 + 0.20, "concrete_raw")
 
     # Ground Floor (1F): Exposed Raw Grey Concrete (ปูนเปลือยสีเทา)
     for side in (-1.0, 1.0):
@@ -81,18 +86,19 @@ def build_academic_core(mats, bio):
         off.box(cx + dx_h, 57.54, z1 + 1.15, 0.04, 0.08, 0.55, "steel_truss")  # Door handles
     off.stairs(cx, 58.15, 0.45, z1, 3.2, 1.1, direction="-Y", mat="concrete_light")
 
-    off.box_bounds(157.8, 34.8, z2 - 0.18, 186.2, 57.7, z2 + 0.22, "concrete_raw")
+    # 2nd-floor concrete slab extends cleanly out to rest directly on top of both veranda column rows (X: 156.2..187.8)!
+    off.box_bounds(156.2, 34.8, z2 - 0.18, 187.8, 57.7, z2 + 0.22, "concrete_raw")
 
-    # Upper Floor (2F): Dark Brown Horizontal Timber Plank Cladding
+    # Upper Floor (2F): Dark Brown Horizontal Timber Plank Cladding cantilevered directly onto the veranda columns!
     for side in (-1.0, 1.0):
-        wx0 = 158.2 if side < 0 else 179.5
-        wx1 = 164.5 if side < 0 else 185.8
-        off.box_bounds(wx0, 36.5, z2 + 0.20, wx1, 56.2, z3, "wood_dark")
+        wx0 = 156.3 if side < 0 else 179.5
+        wx1 = 164.5 if side < 0 else 187.7
+        off.box_bounds(wx0, 36.6, z2 + 0.20, wx1, 56.2, z3, "wood_dark")
         fx = wx0 - 0.04 if side < 0 else wx1 + 0.04
         for py in (39.2, 43.0, 46.8, 50.6, 54.0):
             off.window_bay(fx, py, z2 + 1.85, 2.7, 1.75, axis="Y", panes=2)
         for rz in range(7):
-            off.box((wx0 + wx1) * 0.5, 36.45, z2 + 0.55 + rz * 0.42, 6.2, 0.06, 0.06, "wood_med")
+            off.box((wx0 + wx1) * 0.5, 36.55, z2 + 0.55 + rz * 0.42, 8.0, 0.06, 0.06, "wood_med")
 
     off.box_bounds(164.5, 37.5, z2 + 0.20, 179.5, 57.2, z3 + 0.45, "wood_dark")
     off.box_bounds(167.2, 35.6, z2 + 0.20, 176.8, 37.8, z2 + 2.85, "wood_dark")
@@ -100,11 +106,11 @@ def build_academic_core(mats, bio):
     for side in (-1.0, 1.0):
         off.japanese_gable_roof(cx + side * 6.8, 35.0, z2 + 1.9, 4.4, 3.6, 0.95, axis="X", curved_white_ridge=False)
 
-    # Multi-Tiered Japanese Curved-Ridge Roofs on Office (NO bell tower attached to Office!)
+    # Multi-Tiered Japanese Curved-Ridge Roofs on Office (wider wing roofs covering cantilevered 2F!)
     for side in (-1.0, 1.0):
-        wx = 161.3 if side < 0 else 182.7
-        off.japanese_hip_roof(wx, 46.4, z3, 10.6, 22.4, 2.45, ridge_ratio=0.58, axis="Y", curved_white_ridge=False)
-        off.japanese_gable_roof(wx, 46.4, z3 + 1.80, 5.4, 16.0, 2.25, axis="Y", curved_white_ridge=True, curve_lift=0.35)
+        wx = 160.4 if side < 0 else 183.6
+        off.japanese_hip_roof(wx, 46.4, z3, 12.2, 22.4, 2.55, ridge_ratio=0.58, axis="Y", curved_white_ridge=False)
+        off.japanese_gable_roof(wx, 46.4, z3 + 1.85, 6.0, 16.0, 2.30, axis="Y", curved_white_ridge=True, curve_lift=0.35)
 
     off.japanese_hip_roof(cx, 46.8, z3 + 0.35, 18.6, 21.4, 2.30, ridge_ratio=0.60, axis="X", curved_white_ridge=True, curve_lift=0.28)
     off.japanese_hip_roof(cx, 37.6, z2 + 2.85, 12.2, 5.2, 1.35, ridge_ratio=0.45, axis="X", curved_white_ridge=False)
@@ -162,40 +168,73 @@ def build_academic_core(mats, bio):
     bt.box_bounds(bx - 1.95, 57.5, tz0, bx + 1.95, 60.4, tz1 - 0.10, "concrete_light")
     bt.japanese_gable_roof(bx, 59.0, 3.45, 4.4, 3.2, 0.78, axis="Y", curved_white_ridge=False)
 
-    # 3F & 4F ABOVE THE 2-STORY CONCRETE TOWER SLAB (Z = 8.13..19.2m):
-    # Tapered Dark-Timber Kawagoe Bell Tower Shaft + Flared Skirt Eaves + Open Belfry + Bronze Bell + Pyramidal Roof!
-    # (Matching the prefabricated steel/timber tapered tower & pyramidal roof standing beside the tower in S (2).jpg!)
-    bz0 = tz3 + 0.18  # Starts right on top of the 2F concrete slab at Z = 8.13m!
-    for i in range(8):
-        t = i / 7.0
-        w = 3.65 - 0.65 * t
-        bt.box(bx, by, bz0 + i * 0.42 + 0.21, w, w, 0.44, "wood_dark")
-        bt.box(bx, by, bz0 + i * 0.42 + 0.05, w + 0.06, w + 0.06, 0.06, "wood_med")
+    # 2F -> 3F Accessible Steep Steel/Timber Staircase inside the 2F Tower Gallery (climbing up through 3F floor hatch!)
+    for i in range(12):
+        t = (i + 0.5) / 12.0
+        st_y = by + 1.25 - t * 2.15
+        st_z = tz2 + 0.16 + t * (tz3 - tz2)
+        bt.box(bx + 1.15, st_y, st_z, 0.95, 0.24, 0.06, "wood_med")
+    bt.bar((bx + 0.68, by + 1.25, tz2 + 0.25), (bx + 0.68, by - 0.90, tz3 + 0.25), 0.06, 0.14, "steel_dark")
+    bt.bar((bx + 1.62, by + 1.25, tz2 + 0.25), (bx + 1.62, by - 0.90, tz3 + 0.25), 0.06, 0.14, "steel_dark")
+    bt.bar((bx + 0.68, by + 1.25, tz2 + 1.15), (bx + 0.68, by - 0.90, tz3 + 1.15), 0.05, 0.05, "steel_dark")
 
-    # Intermediate flared skirt roof eaves
-    bz_mid = bz0 + 3.36  # Z ≈ 11.5m
-    bt.japanese_hip_roof(bx, by, bz_mid, 5.6, 5.6, 1.05, ridge_ratio=0.0, mat_roof="roof_tile", curved_white_ridge=False)
+    # 3F & 4F TALL ACCESSIBLE KAWAGOE BELL TOWER ABOVE 2F CONCRETE SLAB (Z = 8.13..22.2m!!):
+    # Tall tapered timber shaft (4.8m) + Flared skirt eaves + Tall 4F Open Belfry Ringing Platform (3.8m headroom!)
+    # with internal access stair/ladder up to the 4F ringing deck, hanging bronze bell & suspended wooden striking log!
+    bz0 = tz3 + 0.18  # Starts right on top of the 2F concrete slab at Z = 8.13m
+    shaft_h = 4.80    # Taller, majestic silhouette rising clearly above the entire campus!
+    n_tiers = 11
+    dh = shaft_h / n_tiers
+    for i in range(n_tiers):
+        t = i / (n_tiers - 1)
+        w = 3.80 - 0.72 * t
+        bt.box(bx, by, bz0 + (i + 0.5) * dh, w, w, dh + 0.02, "wood_dark")
+        bt.box(bx, by, bz0 + i * dh + 0.05, w + 0.07, w + 0.07, 0.06, "wood_med")
+    # Small ventilated timber window slits on 3F stairwell shaft
+    for sy_w in (-1.68, 1.68):
+        bt.window_bay(bx, by + sy_w, bz0 + 2.4, 0.95, 1.35, axis="X", panes=2)
 
-    # Open Belfry Chamber (height 3.0m) with 4 corner dark timber posts & balustrade
-    bz_top = bz_mid + 3.05  # Z ≈ 14.55m
-    for sx in (-1.24, 1.24):
-        for sy in (-1.24, 1.24):
-            bt.box(bx + sx, by + sy, bz_mid + 1.55, 0.24, 0.24, 3.10, "wood_dark")
-    for sy in (-1.26, 1.26):
-        bt.box(bx, by + sy, bz_mid + 0.55, 2.65, 0.14, 0.72, "wood_med")
-    for sx in (-1.26, 1.26):
-        bt.box(bx + sx, by, bz_mid + 0.55, 0.14, 2.65, 0.72, "wood_med")
+    # Intermediate flared skirt roof eaves (Z = 12.93m)
+    bz_mid = bz0 + shaft_h
+    bt.japanese_hip_roof(bx, by, bz_mid, 5.9, 5.9, 1.15, ridge_ratio=0.0, mat_roof="roof_tile", curved_white_ridge=False)
 
-    # Cast Antique Bronze Hanging Temple Bell (ระฆังทองเหลือง)
-    bt.bar((bx - 1.32, by, bz_top - 0.35), (bx + 1.32, by, bz_top - 0.35), 0.20, 0.24, "wood_dark")
-    bt.cyl(bx, by, bz_top - 0.55, bz_top - 0.35, 0.12, 0.12, "bronze_bell", segs=10)
-    bt.cyl(bx, by, bz_top - 1.75, bz_top - 0.55, 0.60, 0.38, "bronze_bell", segs=18)
-    bt.cyl(bx, by, bz_top - 1.90, bz_top - 1.75, 0.66, 0.60, "bronze_bell", segs=18)
+    # 4F OPEN BELFRY & RINGING PLATFORM (Z = 13.05..16.85m — full 3.8m headroom so people can climb up & strike the bell!)
+    # Timber ringing floor deck + perimeter safety railing + internal ladder emerging from 3F floor hatch!
+    bt.box_bounds(bx - 1.55, by - 1.55, bz_mid - 0.06, bx + 1.55, by + 1.55, bz_mid + 0.14, "wood_deck")
+    # Access ladder rising from 3F hatch up to 4F ringing deck with safety handrails
+    for sx_l in (bx + 0.75, bx + 1.25):
+        bt.bar((sx_l, by + 0.85, bz_mid - 1.2), (sx_l, by + 0.85, bz_mid + 1.10), 0.06, 0.06, "steel_dark")
+    for k in range(5):
+        bt.bar((bx + 0.75, by + 0.85, bz_mid + 0.18 + k * 0.22), (bx + 1.25, by + 0.85, bz_mid + 0.18 + k * 0.22), 0.04, 0.04, "steel_dark")
 
-    # Sweeping Japanese Pyramidal Roof + Finial Spire (peaking Z ≈ 18.8m)
-    bt.japanese_hip_roof(bx, by, bz_top - 0.10, 6.4, 6.4, 2.30, ridge_ratio=0.0, mat_roof="roof_tile", mat_ridge="roof_ridge_white", curved_white_ridge=True)
-    bt.cyl(bx, by, bz_top + 2.10, bz_top + 2.80, 0.42, 0.12, "roof_ridge_white", segs=12)
-    bt.cyl(bx, by, bz_top + 2.80, bz_top + 4.10, 0.06, 0.015, "steel_truss", segs=8)
+    bz_top = bz_mid + 3.85  # Z ≈ 16.78m (generous open belfry headroom!)
+    for sx in (-1.34, 1.34):
+        for sy in (-1.34, 1.34):
+            bt.box(bx + sx, by + sy, bz_mid + 1.92, 0.26, 0.26, 3.85, "wood_dark")
+    # 4F Perimeter Timber & Steel Safety Balustrade (height 1.05m for safe bell-ringing platform!)
+    for sy in (-1.36, 1.36):
+        bt.box(bx, by + sy, bz_mid + 1.05, 2.90, 0.12, 0.10, "wood_med")
+        bt.box(bx, by + sy, bz_mid + 0.55, 2.90, 0.10, 0.78, "wood_dark")
+    for sx in (-1.36, 1.36):
+        bt.box(bx + sx, by, bz_mid + 1.05, 0.12, 2.90, 0.10, "wood_med")
+        bt.box(bx + sx, by, bz_mid + 0.55, 0.10, 2.90, 0.78, "wood_dark")
+
+    # Heavy Overhead Timber Bell Beam + Cast Antique Bronze Temple Bell (ระฆังทองเหลือง)
+    bt.bar((bx - 1.45, by, bz_top - 0.35), (bx + 1.45, by, bz_top - 0.35), 0.24, 0.28, "wood_dark")
+    bt.cyl(bx, by, bz_top - 0.65, bz_top - 0.35, 0.14, 0.14, "bronze_bell", segs=10)
+    bt.cyl(bx, by, bz_top - 2.05, bz_top - 0.65, 0.66, 0.42, "bronze_bell", segs=20)
+    bt.cyl(bx, by, bz_top - 2.22, bz_top - 2.05, 0.72, 0.66, "bronze_bell", segs=20)
+
+    # Suspended Wooden Bell-Striking Beam (ไม้กระทุ้งตีระฆัง / Shumoku) hanging beside the bell!
+    strike_z = bz_top - 1.85
+    bt.bar((bx - 1.25, by - 0.55, strike_z), (bx - 0.68, by - 0.12, strike_z), 0.16, 0.16, "wood_fascia")
+    bt.bar((bx - 1.12, by - 0.45, strike_z), (bx - 1.12, by - 0.45, bz_top - 0.35), 0.03, 0.03, "steel_truss")
+    bt.bar((bx - 0.80, by - 0.22, strike_z), (bx - 0.80, by - 0.22, bz_top - 0.35), 0.03, 0.03, "steel_truss")
+
+    # Grand Sweeping Japanese Pyramidal Roof + Tall Finial Spire (peaking Z ≈ 22.0m!!)
+    bt.japanese_hip_roof(bx, by, bz_top - 0.10, 6.8, 6.8, 2.55, ridge_ratio=0.0, mat_roof="roof_tile", mat_ridge="roof_ridge_white", curved_white_ridge=True)
+    bt.cyl(bx, by, bz_top + 2.35, bz_top + 3.15, 0.46, 0.13, "roof_ridge_white", segs=12)
+    bt.cyl(bx, by, bz_top + 3.15, bz_top + 4.75, 0.07, 0.015, "steel_truss", segs=8)
 
     bt.finish()
 
