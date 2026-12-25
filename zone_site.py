@@ -52,8 +52,7 @@ def build_site_and_gates(mats, bio):
     site.box_bounds(148.0, -4.8, 0.02, 196.0, 1.0, 0.28, "concrete_light")
     # 2) Small Coffee-Side Gate Bridge (X = 304..315)
     site.box_bounds(304.0, -4.8, 0.02, 315.0, 1.0, 0.28, "concrete_light")
-    # 3) South Dorm Service Entry Bridge (X = 12..20)
-    site.box_bounds(12.0, -4.8, 0.02, 20.0, 1.0, 0.28, "concrete_light")
+    # (No gate/bridge in front of Dormitories — temporary construction opening removed per user confirmation!)
 
     # Front internal boulevard & sidewalks (Master Plan 2: 3.5m sidewalk + 5.0m parking + 6.0m road + 2.0m sidewalk)
     # Continuous front sidewalk inside fence (Y = 0.4..3.6)
@@ -64,7 +63,7 @@ def build_site_and_gates(mats, bio):
     site.box_bounds(4.0, 15.2, 0.24, 294.0, 17.2, 0.37, "concrete_light")
 
     # Front Parking Bays (Empty — ZERO cars per Req #11!)
-    for x0, x1 in [(18.0, 134.0), (212.0, 290.0)]:
+    for x0, x1 in [(6.0, 134.0), (212.0, 290.0)]:
         site.box_bounds(x0, 3.6, 0.24, x1, 9.0, 0.31, "concrete_raw")
         # Crisp painted parking bay dividers every 2.7m
         x = x0 + 2.7
@@ -138,8 +137,8 @@ def build_site_and_gates(mats, bio):
     for a, b in boundary_segments:
         block_wall_segment(a, b)
 
-    # Front fence (Y = 0.2): Low exposed concrete curb + Natural Bamboo vertical screen fence (ความคืบหน้าฯ p.2-3)
-    front_spans = [(0.5, 12.0), (20.0, 148.5), (195.5, 300.5), (318.5, 330.5)]
+    # Front fence (Y = 0.2): Continuous concrete curb + Natural Bamboo screen (NO gate at dormitories!)
+    front_spans = [(0.5, 148.5), (195.5, 300.5), (318.5, 330.5)]
     for x0, x1 in front_spans:
         fence.box_bounds(x0, 0.05, 0.20, x1, 0.35, 0.62, "concrete_raw")
         fence.bamboo_screen(x0 + 0.15, 0.20, x1 - 0.15, 0.20, 0.60, 2.05, spacing=0.22, pole_r=0.042)

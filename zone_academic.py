@@ -67,8 +67,19 @@ def build_academic_core(mats, bio):
     off.bamboo_screen(176.0, 34.7, 182.8, 34.7, z1, z2 + 0.15, spacing=0.22)
     off.box_bounds(165.0, 39.5, z1, 179.0, 53.5, z1 + 0.08, "zen_gravel")
     off.stairs(cx, 42.0, z1, z2, 2.8, 4.0, direction="+Y", mat="wood_med")
-    off.box_bounds(164.5, 53.5, z1, 179.5, 57.5, z2, "concrete_raw")
-    off.window_bay(cx, 57.54, z1 + 1.65, 5.2, 1.90, axis="X", panes=3)
+    # Rear 1F Office wall with WIDE DOUBLE GLASS DOOR leading straight to Bell Tower & 2F Restrooms!
+    # Left & right concrete piers flanking 3.0m rear entrance doorway (X: 170.5..173.5)
+    off.box_bounds(164.5, 53.5, z1, 170.5, 57.5, z2, "concrete_raw")
+    off.box_bounds(173.5, 53.5, z1, 179.5, 57.5, z2, "concrete_raw")
+    off.box_bounds(170.5, 53.5, z1 + 2.55, 173.5, 57.5, z2, "concrete_raw")  # Header lintel above rear door
+    # Dark-framed double glass rear entrance door + threshold step
+    off.box(cx, 57.42, z1 + 1.25, 2.85, 0.12, 2.48, "glass_warm")
+    off.box(cx, 57.44, z1 + 2.50, 3.00, 0.16, 0.10, "window_frame")
+    for dx_d in (-1.45, 0.0, 1.45):
+        off.box(cx + dx_d, 57.44, z1 + 1.25, 0.08, 0.16, 2.50, "window_frame")
+    for dx_h in (-0.16, 0.16):
+        off.box(cx + dx_h, 57.54, z1 + 1.15, 0.04, 0.08, 0.55, "steel_truss")  # Door handles
+    off.stairs(cx, 58.15, 0.45, z1, 3.2, 1.1, direction="-Y", mat="concrete_light")
 
     off.box_bounds(157.8, 34.8, z2 - 0.18, 186.2, 57.7, z2 + 0.22, "concrete_raw")
 
@@ -147,8 +158,9 @@ def build_academic_core(mats, bio):
     # Pitched roof over the 2F connector bridge linking cleanly into the rear skybridge roof
     bt.japanese_gable_roof(bx, 66.0, tz3 + 0.15, 4.6, 3.8, 1.15, axis="Y", curved_white_ridge=False)
 
-    # Ground-level walkway paving linking Office rear (Y=57.5) to Bell Tower front (Y=60.3)
-    bt.box_bounds(bx - 2.0, 57.5, tz0, bx + 2.0, 60.4, tz1 - 0.10, "concrete_light")
+    # Covered ground-level walkway connecting Office rear double door (Y=57.5) cleanly to Bell Tower portal (Y=60.3)
+    bt.box_bounds(bx - 1.95, 57.5, tz0, bx + 1.95, 60.4, tz1 - 0.10, "concrete_light")
+    bt.japanese_gable_roof(bx, 59.0, 3.45, 4.4, 3.2, 0.78, axis="Y", curved_white_ridge=False)
 
     # 3F & 4F ABOVE THE 2-STORY CONCRETE TOWER SLAB (Z = 8.13..19.2m):
     # Tapered Dark-Timber Kawagoe Bell Tower Shaft + Flared Skirt Eaves + Open Belfry + Bronze Bell + Pyramidal Roof!
@@ -232,13 +244,56 @@ def build_academic_core(mats, bio):
             py = y_min + k * 3.5
             cb.box(inner_x - 0.16 * inner_dir, py, (cz2 + cz3) * 0.5, 0.24, 0.24, cz3 - cz2, "wood_dark")
 
-        # End Staircases with Vertical Bamboo Privacy Screens
+        # End U-Shaped (2-Flight Dog-Leg) Staircases per Blueprint p.17-18!
+        # Lower flight climbs outward from inner corridor (1F Z=0.75) to mid-landing (Z=2.55);
+        # Upper flight turns 180° and climbs back inward to 2F corridor landing (Z=4.35)!
         for sy_end, s_dir in [(y_min - 1.75, -1.0), (y_max + 1.75, +1.0)]:
-            cb.stairs(bx_center, sy_end, cz1, cz2, 2.6, 3.0, direction="+Y" if s_dir > 0 else "-Y", mat="concrete_light")
-            for sx_c in (bx_center - 3.6, bx_center + 3.6):
-                cb.box(sx_c, sy_end + s_dir * 1.5, (cz1 + cz3) * 0.5, 0.28, 0.28, cz3 - cz1, "concrete_raw")
-            cb.bamboo_screen(bx_center - 3.6, sy_end + s_dir * 1.65, bx_center + 3.6, sy_end + s_dir * 1.65, cz2 - 0.1, cz3 + 0.1, spacing=0.20)
-            cb.japanese_hip_roof(bx_center, sy_end, cz3 - 0.45, 9.6, 5.2, 1.55, ridge_ratio=0.35, axis="X", curved_white_ridge=False)
+            z_mid = (cz1 + cz2) * 0.5  # Z = 2.55m mid-landing
+            # Determine inner (corridor side) vs outer X for Classroom A (+1) and Classroom B (-1)
+            out_x = bx_center - 3.6 * inner_dir
+            in_x = bx_center + 3.6 * inner_dir
+            # Mid-landing concrete slab on the outer side (width 2.0m along X, 3.2m along Y)
+            cb.box_bounds(min(out_x - 0.6 * inner_dir, out_x + 1.6 * inner_dir), sy_end - 1.55, z_mid - 0.18,
+                          max(out_x - 0.6 * inner_dir, out_x + 1.6 * inner_dir), sy_end + 1.55, z_mid, "concrete_raw")
+            # 2F top landing slab joining cleanly into the 2F inner corridor!
+            cb.box_bounds(min(in_x - 1.6 * inner_dir, in_x + 1.4 * inner_dir), sy_end - 1.55, cz2 - 0.18,
+                          max(in_x - 1.6 * inner_dir, in_x + 1.4 * inner_dir), sy_end + 1.55, cz2 + 0.16, "concrete_raw")
+            # Flight 1 (1F -> mid-landing, positioned on the side closest to the building)
+            f1_y = sy_end - s_dir * 0.72
+            f2_y = sy_end + s_dir * 0.72
+            f1_dir = "-X" if inner_dir > 0 else "+X"
+            f2_dir = "+X" if inner_dir > 0 else "-X"
+            # Step-by-step clean concrete flights (sloped soffit thickness, NOT solid giant wedge!)
+            n_st = 10
+            run_x = 4.0
+            sx_start = bx_center + 1.9 * inner_dir  # corridor side
+            sx_end = bx_center - 2.1 * inner_dir    # outer mid-landing side
+            for i in range(n_st):
+                t0 = i / n_st
+                t1 = (i + 1) / n_st
+                # Flight 1: climbs from sx_start -> sx_end (cz1 -> z_mid)
+                xa = sx_start + (sx_end - sx_start) * t0
+                xb = sx_start + (sx_end - sx_start) * t1
+                za = cz1 + (z_mid - cz1) * t1
+                cb.box_bounds(min(xa, xb), f1_y - 0.68, max(cz1, za - 0.34), max(xa, xb), f1_y + 0.68, za, "concrete_light")
+                # Flight 2: climbs back from sx_end -> sx_start (z_mid -> cz2)
+                xc = sx_end + (sx_start - sx_end) * t0
+                xd = sx_end + (sx_start - sx_end) * t1
+                zc = z_mid + (cz2 - z_mid) * t1
+                cb.box_bounds(min(xc, xd), f2_y - 0.68, max(z_mid - 0.2, zc - 0.34), max(xc, xd), f2_y + 0.68, zc, "concrete_light")
+            # Sloped dark steel handrails along both flights + 2F landing guardrail
+            cb.bar((sx_start, f1_y, cz1 + 0.92), (sx_end, f1_y, z_mid + 0.92), 0.06, 0.06, "steel_dark")
+            cb.bar((sx_end, f2_y, z_mid + 0.92), (sx_start, f2_y, cz2 + 0.92), 0.06, 0.06, "steel_dark")
+            # 2F protective balustrade around stair opening
+            cb.box(bx_center, sy_end + s_dir * 1.48, cz2 + 0.95, 7.2, 0.08, 0.08, "wood_dark")
+            cb.box(bx_center, sy_end + s_dir * 1.48, cz2 + 0.55, 7.2, 0.06, 0.60, "wood_med")
+            # 4 Full-height corner concrete columns supporting stair tower & roof cleanly
+            for sx_c in (bx_center - 4.2, bx_center + 4.2):
+                cb.box(sx_c, sy_end + s_dir * 1.55, (cz1 + cz3) * 0.5, 0.28, 0.28, cz3 - cz1, "concrete_raw")
+            # Full-height vertical bamboo screen wrapping outer end of stair tower
+            cb.bamboo_screen(bx_center - 4.1, sy_end + s_dir * 1.65, bx_center + 4.1, sy_end + s_dir * 1.65, cz2 - 0.1, cz3 + 0.05, spacing=0.20)
+            # Clean hipped roof joining seamlessly into the main building facade
+            cb.japanese_hip_roof(bx_center, sy_end, cz3 - 0.35, 10.2, 5.2, 1.55, ridge_ratio=0.38, axis="X", curved_white_ridge=False)
 
         cb.japanese_hip_roof(bx_center, y_mid, cz3, 12.6, 51.8, 2.15, ridge_ratio=0.78, axis="Y", curved_white_ridge=False)
         cb.japanese_gable_roof(bx_center, y_mid, cz3 + 1.65, 6.8, 45.0, 2.10, axis="Y", curved_white_ridge=True, curve_lift=0.32)
@@ -341,8 +396,10 @@ def build_academic_core(mats, bio):
     covered_walk_1f(174.5, 27.5, 199.0, 27.5, width=2.4, axis="X")
     # Long South-to-Center covered walkway from Dormitories to Classroom A breezeway (Y = 50.0, X = 48.0..135.0)
     covered_walk_1f(48.0, 50.0, 135.0, 50.0, width=2.4, axis="X")
-    # Connector from Classroom B to Canteen (Y = 50.0, X = 209.0..215.5)
-    covered_walk_1f(209.0, 50.0, 215.5, 50.0, width=2.4, axis="X")
+    # Connector from Classroom B to Canteen (X = 209.0..215.2, Y = 50.0) — cleanly aligned with Canteen West entrance!
+    covered_walk_1f(209.0, 50.0, 215.1, 50.0, width=2.8, axis="X")
+    # Smooth connecting concrete steps stepping up from walkway (Z=0.58) to Canteen veranda (Z=0.95)!
+    wk.stairs(215.1, 50.0, 0.55, 0.95, 2.8, 0.95, direction="+X", mat="concrete_light")
 
     wk.finish()
 

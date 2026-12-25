@@ -34,8 +34,11 @@ def build_canteen_and_cafe(mats, bio):
                 ct.box(px, py, (z_hall + z_eave) * 0.5, 0.42, 0.42, z_eave - z_hall, "concrete_raw")
 
     # Low masonry perimeter half-wall & open tropical breeze perimeter (matching ความคืบหน้าฯ p.4!)
-    for side in (-1.0, 1.0):
-        ct.box_bounds(cx + side * 12.9 - 0.10, cy - 14.8, z_walk, cx + side * 12.9 + 0.10, cy + 14.8, z_walk + 1.05, "concrete_raw")
+    # Leave a clean 3.4m wide WALKWAY ENTRANCE OPENING on West/South side (X=cx-12.9, Y=48.3..51.7) for Classroom B connector!
+    ct.box_bounds(cx - 13.0, cy - 14.8, z_walk, cx - 12.8, 48.2, z_walk + 1.05, "concrete_raw")
+    ct.box_bounds(cx - 13.0, 51.8, z_walk, cx - 12.8, cy + 14.8, z_walk + 1.05, "concrete_raw")
+    # Full half-wall on opposite (+X) side
+    ct.box_bounds(cx + 12.8, cy - 14.8, z_walk, cx + 13.0, cy + 14.8, z_walk + 1.05, "concrete_raw")
 
     # Rear Food Preparation / Serving Block & Raised Stage (Blueprint p.29!)
     # Rear kitchen-prep room partition (Y: 50.0..54.5) + Raised stage platform (เวที +1.50 at Y: 44.5..50.0)

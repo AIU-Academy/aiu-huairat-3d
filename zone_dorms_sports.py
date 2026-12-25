@@ -52,63 +52,120 @@ def build_dorms_and_sports(mats, bio):
             dm.japanese_hip_roof(dx_c, ym, z_top, 14.2, 32.8, 2.15, ridge_ratio=0.72, axis="Y", curved_white_ridge=False)
             dm.japanese_gable_roof(dx_c, ym, z_top + 1.65, 8.2, 26.8, 2.05, axis="Y", curved_white_ridge=True, curve_lift=0.30)
 
-        # Central Open Stairwell & Covered Breezeway Core (Y: 48.5..51.5)
-        dm.box_bounds(dx_c - 5.4, 48.8, z1, dx_c + 5.4, 51.2, z_top, "concrete_raw")
-        for fl in range(floors):
-            zw = z1 + fl * fh + 1.65
-            dm.window_bay(dx_c - 5.44, 50.0, zw, 1.8, 1.65, axis="Y", panes=2)
-            dm.window_bay(dx_c + 5.44, 50.0, zw, 1.8, 1.65, axis="Y", panes=2)
-        dm.japanese_gable_roof(dx_c, 50.0, z_top + 0.25, 13.0, 5.2, 1.55, axis="Y", curved_white_ridge=False)
+        # Central OPEN WALK-THROUGH BREEZEWAY & STAIR LOBBY (Yellow Box on Master Plan 2!)
+        # 1F (Y: 48.2..51.8) is completely OPEN to walk straight through between West 3F Dorm <-> Courtyard <-> East 2F Dorm <-> Walkway!
+        for sx_p in (dx_c - 5.2, dx_c + 5.2):
+            for sy_p in (48.5, 51.5):
+                dm.box(sx_p, sy_p, (z1 + z_top) * 0.5, 0.34, 0.34, z_top - z1, "concrete_raw")
+        # Open breezeway floor + upper floor slabs (2F..top) bridging across the portal
+        dm.box_bounds(dx_c - 5.8, 48.2, z1 - 0.08, dx_c + 5.8, 51.8, z1 + 0.04, "concrete_light")
+        for fl in range(1, floors):
+            zf = z1 + fl * fh
+            dm.box_bounds(dx_c - 5.5, 48.4, zf - 0.16, dx_c + 5.5, 51.6, zf + 0.10, "concrete_raw")
+            # Glazed upper-floor connecting corridor windows on 2F/3F
+            dm.window_bay(dx_c - 5.42, 50.0, zf + 1.60, 2.4, 1.75, axis="Y", panes=2, mat_glass="glass_warm")
+            dm.window_bay(dx_c + 5.42, 50.0, zf + 1.60, 2.4, 1.75, axis="Y", panes=2, mat_glass="glass_warm")
+        # Recessed double doorway frames on the 1F breezeway entry/exit portals
+        for sx_d in (dx_c - 5.35, dx_c + 5.35):
+            dm.box(sx_d, 50.0, z1 + 2.65, 0.14, 2.95, 0.12, "window_frame")
+            dm.box(sx_d, 48.55, z1 + 1.35, 0.14, 0.10, 2.65, "window_frame")
+            dm.box(sx_d, 51.45, z1 + 1.35, 0.14, 0.10, 2.65, "window_frame")
+        dm.japanese_gable_roof(dx_c, 50.0, z_top + 0.25, 13.4, 5.4, 1.55, axis="Y", curved_white_ridge=False)
 
         dm.finish()
 
-    # ── 2. LAUNDRY PAVILIONS A & B (เรือนซักผ้า 1.9 — Master Plan 2 + ความคืบหน้าฯ p.6) ──
-    # Placed in the central dormitory courtyard (X: 22.5..31.5, Y: 58..82) with clean interior washers/dryers & tables!
-    la = MeshBuilder("Laundry_Pavilions_AB", "05 Dormitories and Laundry", mats)
-    # Courtyard paved central spine & covered connector between West & East dorms
-    la.box_bounds(18.5, 48.2, 0.25, 35.5, 51.8, 0.42, "concrete_light")
-    la.box_bounds(22.5, 19.0, 0.25, 31.5, 84.0, 0.34, "concrete_light")
-    # Two clean Laundry Pavilions (A & B) with glass front & visible interior washers/dryers + folding tables (p.6!)
-    for ly_c in (64.0, 75.5):
-        la.box_bounds(22.8, ly_c - 4.0, 0.34, 31.2, ly_c + 4.0, 0.62, "concrete_dark")
-        # Rear & side walls (clean plaster interior / exposed concrete exterior)
-        la.box_bounds(23.0, ly_c - 3.8, 0.62, 23.3, ly_c + 3.8, 3.85, "concrete_raw")
-        la.box_bounds(30.7, ly_c - 3.8, 0.62, 31.0, ly_c + 3.8, 3.85, "concrete_raw")
-        la.box_bounds(23.0, ly_c + 3.5, 0.62, 31.0, ly_c + 3.8, 3.85, "plaster_white")
-        # Front glazed storefront (facing South/-Y courtyard)
-        la.box(23.2, ly_c - 3.7, 2.25, 0.24, 0.24, 3.25, "concrete_raw")
-        la.box(30.8, ly_c - 3.7, 2.25, 0.24, 0.24, 3.25, "concrete_raw")
-        la.window_bay(27.0, ly_c - 3.72, 2.10, 7.2, 2.65, axis="X", panes=4, mat_glass="glass_warm")
-        # Interior Details directly from ความคืบหน้าโรงเรียนใหม่.pdf p.6: Row of 6 front-load washers/dryers + 2 folding tables!
-        for k in range(6):
-            mx = 24.0 + k * 1.18
-            la.box(mx, ly_c + 2.85, 1.18, 0.86, 0.78, 1.12, "laundry_machine")
-            la.cyl(mx, ly_c + 2.44, 0.90, 1.38, 0.24, 0.24, "laundry_drum", segs=12)
-        for tx in (25.2, 28.8):
-            la.box(tx, ly_c - 0.6, 1.38, 1.75, 0.90, 0.08, "wood_fascia")
-            for lx_o in (-0.75, 0.75):
-                for ly_o in (-0.35, 0.35):
-                    la.box(tx + lx_o, ly_c - 0.6 + ly_o, 0.98, 0.08, 0.08, 0.74, "steel_dark")
-        # Overhanging Japanese hipped roof
-        la.japanese_hip_roof(27.0, ly_c, 3.85, 10.6, 9.8, 1.75, ridge_ratio=0.42, axis="X", curved_white_ridge=True, curve_lift=0.20)
+    # ── 2. SINGLE LONG LAUNDRY BUILDING (เรือนซักผ้า 1.9 — Red Box on Master Plan 2 + Photo!) ──
+    # ONE continuous 8.0m × 22.0m building (X: 23.0..31.0, Y: 62.0..84.0) with bright modern open storefront,
+    # interior rows of Washers & Dryers on both sides + folding tables down the middle!
+    la = MeshBuilder("Laundry_Building", "05 Dormitories and Laundry", mats)
+    # Central courtyard walkway & COVERED BREEZEWAY CONNECTOR linking 3F Dorm <-> 2F Dorm (Yellow Box!)
+    la.box_bounds(17.8, 48.4, 0.25, 36.2, 51.6, 0.52, "concrete_light")
+    for px_c in (20.5, 24.8, 29.2, 33.5):
+        for py_c in (48.7, 51.3):
+            la.box(px_c, py_c, 2.00, 0.20, 0.20, 2.95, "concrete_raw")
+    la.japanese_gable_roof(27.0, 50.0, 3.45, 18.8, 3.6, 0.88, axis="X", curved_white_ridge=False)
+
+    # Courtyard paved spine leading into Laundry Building
+    la.box_bounds(22.5, 19.0, 0.25, 31.5, 86.0, 0.34, "concrete_light")
+
+    # Single Long Laundry Building (X: 23.0..31.0, Y: 62.0..84.0 — length 22.0m, width 8.0m!)
+    ly0, ly1 = 62.0, 84.0
+    ly_mid = (ly0 + ly1) * 0.5
+    la.box_bounds(22.6, ly0 - 0.4, 0.34, 31.4, ly1 + 0.4, 0.62, "concrete_dark")
+    la.box_bounds(22.8, ly0, 0.60, 31.2, ly1, 0.68, "plaster_white")  # Bright tiled floor inside!
+    # Perimeter structural columns + clean white plaster side walls with front & side open glazed bays
+    for py_l in (62.2, 66.5, 70.8, 75.2, 79.5, 83.8):
+        la.box(23.0, py_l, 2.35, 0.26, 0.26, 3.40, "plaster_white")
+        la.box(31.0, py_l, 2.35, 0.26, 0.26, 3.40, "plaster_white")
+    # Solid crisp plaster side backing walls (housing Washer & Dryer banks) + Rear wall
+    la.box_bounds(22.9, 65.5, 0.66, 23.15, ly1, 4.05, "plaster_white")
+    la.box_bounds(30.85, 65.5, 0.66, 31.1, ly1, 4.05, "plaster_white")
+    la.box_bounds(22.9, ly1 - 0.22, 0.66, 31.1, ly1, 4.05, "plaster_white")
+    # Front open modern storefront (Y = 62.0..65.5) with slim dark curved-style portal frame & glass
+    la.box(27.0, ly0, 3.72, 8.2, 0.22, 0.65, "plaster_white")
+    la.window_bay(27.0, ly0 + 0.04, 2.02, 7.6, 2.65, axis="X", panes=4, mat_glass="glass_warm")
+    # Interior Details directly from user's uploaded Laundry photo:
+    # Left wall = Bank of 10 Front-Load Washers; Right wall = Bank of 10 Stacked Dryers!
+    for k in range(10):
+        my = 67.2 + k * 1.55
+        # Left bank (Washers)
+        la.box(23.65, my, 1.24, 0.82, 0.86, 1.12, "laundry_machine")
+        la.cyl(24.08, my, 1.00, 1.48, 0.24, 0.24, "laundry_drum", segs=10)
+        # Right bank (Dryers)
+        la.box(30.35, my, 1.55, 0.82, 0.86, 1.75, "laundry_machine")
+        la.cyl(29.92, my, 1.10, 1.58, 0.24, 0.24, "laundry_drum", segs=10)
+    # Central aisle folding tables (light wood tops + white steel legs per photo!)
+    for ty in (67.5, 72.0, 76.5, 80.5):
+        la.box(27.0, ty, 1.44, 1.65, 2.20, 0.08, "wood_fascia")
+        for lx_o in (-0.70, 0.70):
+            for ly_o in (-0.95, 0.95):
+                la.box(27.0 + lx_o, ty + ly_o, 1.04, 0.07, 0.07, 0.76, "plaster_white")
+    # Single continuous long Japanese gable/hip roof spanning the full 22m Laundry Building!
+    la.japanese_hip_roof(27.0, ly_mid, 4.05, 10.6, 24.6, 1.85, ridge_ratio=0.72, axis="Y", mat_roof="roof_tile", mat_fascia="plaster_white", curved_white_ridge=True, curve_lift=0.22)
     la.finish()
 
-    # ── 3. ELEVATED WATER TANK TOWERS (หอถังน้ำ 1.6 — Master Plan 2 rear-left) ─
+    # ── 3. WATER STORAGE & CENTRAL WATER TOWER COMPLEX (1.6 — Green Box on Master Plan 2!) ──
+    # Exact match to Master Plan 2 Green Box:
+    # - Left 10m × 5m Water Tank House (X: 7.5..17.5, Y: 88.5..93.5)
+    # - Center 4m × 4m Tall Elevated Water Tower (X: 25.0..29.0, Y: 88.5..92.5, height ~11.5m!)
+    # - Right 10m × 5m Water Tank House (X: 36.5..46.5, Y: 88.5..93.5)
     wt = MeshBuilder("Water_Tank_Towers", "05 Dormitories and Laundry", mats)
+
+    # Left & Right 10m × 5m Water Tank / Pump Houses (ถังน้ำ 10.00 × 5.00 ม.)
     for wx_c in (12.5, 41.5):
-        wy_c = 89.5
-        wt.box_bounds(wx_c - 4.5, wy_c - 4.0, 0.25, wx_c + 4.5, wy_c + 4.0, 0.65, "concrete_dark")
-        # 4 concrete structural columns + elevated concrete deck at Z=5.5m
-        for sx in (-3.2, 3.2):
-            for sy in (-2.8, 2.8):
-                wt.box(wx_c + sx, wy_c + sy, 3.10, 0.36, 0.36, 4.95, "concrete_raw")
-        wt.box_bounds(wx_c - 3.6, wy_c - 3.2, 5.45, wx_c + 3.6, wy_c + 3.2, 5.75, "concrete_raw")
-        # 4 cylindrical elevated water storage tanks
-        for tx in (-1.6, 1.6):
-            for ty in (-1.3, 1.3):
-                wt.cyl(wx_c + tx, wy_c + ty, 5.75, 8.65, 1.05, 1.05, "water_tank", segs=16)
-        # Protective utility roof over tanks
-        wt.japanese_hip_roof(wx_c, wy_c, 9.15, 9.0, 8.2, 1.65, ridge_ratio=0.45, axis="X", curved_white_ridge=False)
+        wy_c = 91.0
+        wt.box_bounds(wx_c - 5.1, wy_c - 2.6, 0.25, wx_c + 5.1, wy_c + 2.6, 0.62, "concrete_dark")
+        # Perimeter concrete columns + low concrete wall + ventilated bamboo/slat upper screen
+        for px_t in (wx_c - 4.8, wx_c - 1.6, wx_c + 1.6, wx_c + 4.8):
+            for py_t in (wy_c - 2.3, wy_c + 2.3):
+                wt.box(px_t, py_t, 2.35, 0.28, 0.28, 3.45, "concrete_raw")
+        wt.box_bounds(wx_c - 4.9, wy_c - 2.4, 0.62, wx_c + 4.9, wy_c - 2.2, 1.65, "concrete_raw")
+        wt.box_bounds(wx_c - 4.9, wy_c + 2.2, 0.62, wx_c + 4.9, wy_c + 2.4, 1.65, "concrete_raw")
+        wt.box_bounds(wx_c - 4.9, wy_c - 2.4, 0.62, wx_c - 4.7, wy_c + 2.4, 3.85, "concrete_raw")
+        wt.box_bounds(wx_c + 4.7, wy_c - 2.4, 0.62, wx_c + 4.9, wy_c + 2.4, 3.85, "concrete_raw")
+        # 4 Large ground-level cylindrical water tanks inside each 10m × 5m house
+        for tx in (wx_c - 3.3, wx_c - 1.1, wx_c + 1.1, wx_c + 3.3):
+            wt.cyl(tx, wy_c, 0.62, 3.35, 0.92, 0.92, "water_tank", segs=14)
+        # Clean hipped roof over each 10m × 5m tank house
+        wt.japanese_hip_roof(wx_c, wy_c, 4.05, 11.4, 6.4, 1.45, ridge_ratio=0.58, axis="X", curved_white_ridge=False)
+
+    # Center Tall 4.0m × 4.0m Elevated Water Tower (หอถังน้ำ 1.6 — X: 25.0..29.0, Y: 88.5..92.5!)
+    tx_c, ty_c = 27.0, 90.5
+    wt.box_bounds(tx_c - 2.3, ty_c - 2.3, 0.25, tx_c + 2.3, ty_c + 2.3, 0.72, "concrete_dark")
+    # 4 Strong Reinforced-Concrete Columns rising to Z = 8.4m + intermediate horizontal tie beams at Z = 4.4m
+    for sx in (-1.85, 1.85):
+        for sy in (-1.85, 1.85):
+            wt.box(tx_c + sx, ty_c + sy, 4.55, 0.36, 0.36, 7.70, "concrete_raw")
+    for z_tie in (4.40, 8.25):
+        wt.box_bounds(tx_c - 2.05, ty_c - 2.05, z_tie - 0.16, tx_c + 2.05, ty_c + 2.05, z_tie + 0.16, "concrete_raw")
+    # Elevated Steel/Concrete Water Tank Drum sitting on top platform (Z = 8.4..11.4m)
+    wt.cyl(tx_c, ty_c, 8.40, 11.35, 1.65, 1.65, "water_tank", segs=20)
+    # Protective Japanese Pyramidal Roof Cap on top of central tower (Z = 11.4..13.2m)
+    wt.japanese_hip_roof(tx_c, ty_c, 11.35, 5.4, 5.4, 1.65, ridge_ratio=0.0, mat_roof="roof_tile", curved_white_ridge=False)
+
+    # Service connecting walkways linking Center 4×4 Water Tower to Left & Right 10×5 Tank Houses (per Green Box!)
+    wt.box_bounds(17.5, 89.3, 0.25, 25.0, 91.7, 0.52, "concrete_light")
+    wt.box_bounds(29.0, 89.3, 0.25, 36.5, 91.7, 0.52, "concrete_light")
     wt.finish()
 
     # ── 4. FUTSAL COURT, MULTI-SPORT COURT & AGRICULTURAL GARDEN (Zone 2) ────
