@@ -1,0 +1,6 @@
+__pycache__/
+*.blend1
+*.log
+AIU-HuaiRat-Model.html
+AIU-HuaiRat-Viewer.html
+renders/*.png
