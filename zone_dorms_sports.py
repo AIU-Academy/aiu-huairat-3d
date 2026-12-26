@@ -43,9 +43,9 @@ def build_dorms_and_sports(mats, bio):
                 dm.window_bay(dx_c - 2.8, end_y, zw, 1.6, 1.45, axis="X", panes=2)
                 dm.window_bay(dx_c + 2.8, end_y, zw, 1.6, 1.45, axis="X", panes=2)
 
-            # Iconic Full-Height Vertical Natural Bamboo Screen Facade along both long sides (p.23-26!)
-            dm.bamboo_screen(dx_c - 5.95, wy0 + 1.8, dx_c - 5.95, wy1 - 1.8, z1 + 0.10, z_top - 0.05, spacing=0.28, pole_r=0.046)
-            dm.bamboo_screen(dx_c + 5.95, wy0 + 1.8, dx_c + 5.95, wy1 - 1.8, z1 + 0.10, z_top - 0.05, spacing=0.28, pole_r=0.046)
+            # Iconic Full-Height Double-Layer Staggered Natural Bamboo Screen Facade along both long sides (p.23-26!)
+            dm.bamboo_screen(dx_c - 5.95, wy0 + 1.8, dx_c - 5.95, wy1 - 1.8, z1 + 0.10, z_top - 0.05, spacing=0.26, pole_r=0.042)
+            dm.bamboo_screen(dx_c + 5.95, wy0 + 1.8, dx_c + 5.95, wy1 - 1.8, z1 + 0.10, z_top - 0.05, spacing=0.26, pole_r=0.042)
 
             # Tiered Japanese Hip-Gable Roof over each 31m wing (p.23!)
             ym = (wy0 + wy1) * 0.5

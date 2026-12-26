@@ -141,7 +141,7 @@ def build_site_and_gates(mats, bio):
     front_spans = [(0.5, 148.5), (195.5, 300.5), (318.5, 330.5)]
     for x0, x1 in front_spans:
         fence.box_bounds(x0, 0.05, 0.20, x1, 0.35, 0.62, "concrete_raw")
-        fence.bamboo_screen(x0 + 0.15, 0.20, x1 - 0.15, 0.20, 0.60, 2.05, spacing=0.22, pole_r=0.042)
+        fence.bamboo_screen(x0 + 0.15, 0.20, x1 - 0.15, 0.20, 0.60, 2.05, spacing=0.26, pole_r=0.038)
         # Concrete pilasters every 6m
         px = x0
         while px <= x1 + 0.1:

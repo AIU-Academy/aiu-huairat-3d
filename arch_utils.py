@@ -343,24 +343,66 @@ class MeshBuilder:
             if curved_white_ridge:
                 self.curved_ridge(r0, r1, 0.24, 0.26, curve_lift, 12, mat_ridge)
 
-    def bamboo_screen(self, x0, y0, x1, y1, z0, z1, spacing=0.22, pole_r=0.042):
-        """Vertical natural bamboo privacy/facade screen with dark steel horizontal rails (Presentation1 p.24-26)."""
-        p0 = Vector((x0, y0, 0))
-        p1 = Vector((x1, y1, 0))
-        length = (p1 - p0).length
-        n = max(2, int(length / spacing))
+    def bamboo_screen(self, x0, y0, x1, y1, z0, z1, spacing=0.24, pole_r=0.040, staggered_double=True):
+        """Double-layer staggered vertical natural bamboo culms bolted to both faces of central dark steel box rails
+        (exact match to Reference Image 3: Front row + Center steel rail + Half-pitch staggered Back row!)."""
+        p0 = Vector((x0, y0, 0.0))
+        p1 = Vector((x1, y1, 0.0))
+        vec = p1 - p0
+        length = vec.length
+        if length < 0.05:
+            return
+        ux, uy = vec.x / length, vec.y / length
+        nx, ny = -uy, ux  # Perpendicular wall normal
+
+        n = max(2, int(round(length / spacing)))
         h = z1 - z0
+        rail_half = 0.036  # ~7.2cm square steel box rail in the middle
+        row_offset = rail_half + pole_r * 0.92  # Culms sit snugly against front & back faces of the rail!
+
+        # 6-sided smooth-shaded vertical bamboo culm helper (round organic silhouette, lightweight for WebGL!)
+        segs = 6
+        cos_s = [math.cos(2.0 * math.pi * k / segs) for k in range(segs)]
+        sin_s = [math.sin(2.0 * math.pi * k / segs) for k in range(segs)]
+
+        def add_culm(px, py, mat_key):
+            mid = self._mid(mat_key)
+            bot_v = [self.bm.verts.new((px + pole_r * cos_s[k], py + pole_r * sin_s[k], z0)) for k in range(segs)]
+            top_v = [self.bm.verts.new((px + pole_r * cos_s[k], py + pole_r * sin_s[k], z1)) for k in range(segs)]
+            for k in range(segs):
+                kn = (k + 1) % segs
+                try:
+                    f = self.bm.faces.new([bot_v[k], bot_v[kn], top_v[kn], top_v[k]])
+                    f.material_index = mid
+                    f.smooth = True
+                except ValueError:
+                    pass
+            try:
+                ft = self.bm.faces.new(top_v)
+                ft.material_index = mid
+            except ValueError:
+                pass
+
+        # Layer 1 (Front / Outer row): at i / n
         for i in range(n + 1):
             t = i / n
-            px = x0 + (x1 - x0) * t
-            py = y0 + (y1 - y0) * t
-            mat = "bamboo" if (i % 3 != 0) else "bamboo_dark"
-            self.box(px, py, (z0 + z1) * 0.5, pole_r * 1.9, pole_r * 1.9, h, mat)
-        # Horizontal dark steel tie rails
+            px = x0 + (x1 - x0) * t + nx * (row_offset if staggered_double else 0.0)
+            py = y0 + (y1 - y0) * t + ny * (row_offset if staggered_double else 0.0)
+            add_culm(px, py, "bamboo" if (i % 3 != 0) else "bamboo_dark")
+
+        # Layer 2 (Back / Inner row): STAGGERED by half-spacing ((i + 0.5) / n) on opposite side of the steel rail!
+        if staggered_double:
+            for i in range(n):
+                t = (i + 0.5) / n
+                px = x0 + (x1 - x0) * t - nx * row_offset
+                py = y0 + (y1 - y0) * t - ny * row_offset
+                add_culm(px, py, "bamboo_dark" if (i % 2 == 0) else "bamboo")
+
+        # Central Horizontal Dark Steel Box Rails sandwiched between the 2 staggered bamboo layers!
         n_rails = max(2, int(h / 1.45) + 1)
         for j in range(n_rails):
-            rz = z0 + 0.18 + (h - 0.36) * (j / max(1, n_rails - 1))
-            self.bar((x0, y0, rz), (x1, y1, rz), 0.06, 0.08, "steel_dark")
+            rz = z0 + 0.22 + (h - 0.44) * (j / max(1, n_rails - 1))
+            self.bar((x0, y0, rz), (x1, y1, rz), rail_half * 2.0, rail_half * 2.0, "steel_dark")
 
     def window_bay(self, cx, cy, cz, width, height, depth=0.14, axis="X", panes=3, mat_glass="glass"):
         """Framed architectural glass window with dark mullions."""

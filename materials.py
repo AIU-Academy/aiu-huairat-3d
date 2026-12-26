@@ -141,8 +141,8 @@ class MaterialLibrary:
         self._make_pbr("wood_med", "#875C3B", rough=0.58, noise_scale=1.2, var_low=0.80, var_high=1.16, bump_scale=20.0, bump_strength=0.24, bump_dist=0.008)
         self._make_pbr("wood_fascia", "#CFA97A", rough=0.56, noise_scale=1.8, var_low=0.86, var_high=1.12, bump_scale=25.0, bump_strength=0.18, bump_dist=0.006)
         self._make_pbr("wood_deck", "#9A6D48", rough=0.65, noise_scale=1.5, var_low=0.80, var_high=1.15, wave_axis="X", wave_scale=9.0, wave_bump=0.28, bump_dist=0.008)
-        self._make_pbr("bamboo", "#AD8849", rough=0.46, noise_scale=2.2, var_low=0.78, var_high=1.20, bump_scale=28.0, bump_strength=0.22, bump_dist=0.006)
-        self._make_pbr("bamboo_dark", "#8A6835", rough=0.48, noise_scale=2.0, var_low=0.78, var_high=1.18, bump_scale=24.0, bump_strength=0.22, bump_dist=0.006)
+        self._make_pbr("bamboo", "#AE8748", rough=0.44, noise_scale=2.2, var_low=0.76, var_high=1.20, wave_axis="Z", wave_scale=4.2, wave_bump=0.32, bump_dist=0.008)
+        self._make_pbr("bamboo_dark", "#8B6632", rough=0.46, noise_scale=2.0, var_low=0.76, var_high=1.18, wave_axis="Z", wave_scale=4.0, wave_bump=0.32, bump_dist=0.008)
 
         # Japanese Wave Tile Roofs & White Curved Ridges
         self._make_pbr("roof_tile", "#494B4E", rough=0.48, metallic=0.05, noise_scale=0.9, var_low=0.78, var_high=1.18, wave_axis="X", wave_scale=7.5, wave_bump=0.48, bump_dist=0.020)
