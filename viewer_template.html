@@ -192,7 +192,7 @@ dialog::backdrop{background:rgba(10,30,27,.78);backdrop-filter:blur(3px)}
           <button id="autoSpin" aria-pressed="false">↻ หมุนอัตโนมัติ</button>
           <button id="camMode">โหมด: โดรนอิสระ 360°</button>
           <button id="topBtn">มุมสูง 90°</button>
-          <div id="sunBox"><span>แดด</span><input id="sunSlider" type="range" min="15" max="165" value="56" title="ปรับมุมแสงแดด"><span id="sunLabel">บ่าย</span></div>
+          <div id="sunBox"><span>แดด</span><input id="sunSlider" type="range" min="6.5" max="17.5" step="0.25" value="9.5" title="ปรับเวลาแสงแดดจริง (ตะวันออกหน้าโรงเรียน → ตะวันตกหลังโรงเรียน)"><span id="sunLabel">09:30</span></div>
           <button id="full">เต็มจอ</button>
         </div>
       </div>
@@ -282,7 +282,7 @@ const b2g=([x,y,z])=>[x,z,-y];
 let which=0, mode3D=true, showPins=true, navMode='drone', autoSpin=false, failed=false;
 let gl=null, drawCalls=[], texCache=[], shadowFBO=null, shadowTex=null, hasShadow=false, shadowSz=1024;
 let mainProg=null, depthProg=null, whiteTex=null;
-let sunAngleDeg=56, sunDirty=true, sunVP=null, sunDir=[-.5,1,.6];
+let sunHour=9.5, sunDirty=true, sunVP=null, sunDir=[-.25,.75,.60];
 
 let tgt=[166,2,-48], gTgt=[166,2,-48];
 let yaw=0.05, gYaw=0.05, pitch=0.58, gPitch=0.58, dist=255, gDist=255, fovDeg=44, gFov=44;
@@ -321,15 +321,23 @@ function shortestAngle(cur, target){
 }
 
 function computeSun(){
-  const a=sunAngleDeg*Math.PI/180;
-  const elev=(0.42+0.48*Math.sin(a))*Math.PI*0.48;
-  const az=(sunAngleDeg-90)*Math.PI/180;
-  sunDir=norm([Math.sin(az)*Math.cos(elev), Math.sin(elev), Math.cos(az)*Math.cos(elev)*0.85+0.25]);
+  // True astronomical sun arc for Huai Rat, Buriram (15°N):
+  // Front of campus = East (+Z in WebGL), Back of campus = West (-Z in WebGL), South = -X!
+  // 06:00 = Sunrise in East (+Z, front road), 12:00 = High noon overhead (slight South -X), 18:00 = Sunset in West (-Z, behind school!)
+  const t = (sunHour - 6.0) / 12.0;
+  const theta = t * Math.PI;
+  const latTilt = 18 * Math.PI / 180;
+  const eastWest = Math.cos(theta);                       // +1 East (front) -> -1 West (back of school)
+  const altitude = Math.max(0.10, Math.sin(theta) * Math.cos(latTilt));
+  const southOff = -Math.sin(theta) * Math.sin(latTilt);  // Subtle southern arc (-X)
+  sunDir = norm([southOff, altitude, eastWest]);
   const center=[166,4,-48];
-  const sunPos=add(center,mulS(sunDir,260));
-  sunVP=matMul(ortho(-215,215,-155,155,20,540), lookAt(sunPos,center));
+  const sunPos=add(center,mulS(sunDir,280));
+  sunVP=matMul(ortho(-225,225,-165,165,20,580), lookAt(sunPos,center));
   sunDirty=true;
-  $('sunLabel').textContent = sunAngleDeg<52?'เช้า':sunAngleDeg<118?'กลางวัน':'บ่าย';
+  const hh=Math.floor(sunHour), mm=Math.round((sunHour-hh)*60);
+  const tag = sunHour < 11.25 ? 'เช้า(ต.อ.)' : sunHour <= 13.0 ? 'เที่ยง' : 'บ่าย(ต.ต.)';
+  $('sunLabel').textContent = `${String(hh).padStart(2,'0')}:${String(mm).padStart(2,'0')} ${tag}`;
 }
 
 function initGL(){
@@ -547,8 +555,8 @@ function drawFrame(now){
   if(c.width!==W||c.height!==H){c.width=W; c.height=H;}
   g.viewport(0,0,W,H);
 
-  const warm=Math.abs(sunAngleDeg-90)/90;
-  g.clearColor(0.60+0.15*warm, 0.77+0.05*(1-warm), 0.90-0.12*warm, 1.0);
+  const warm=Math.min(1, Math.abs(sunHour-12.0)/5.5);
+  g.clearColor(0.60+0.16*warm, 0.77+0.04*(1-warm), 0.90-0.14*warm, 1.0);
   g.clear(g.COLOR_BUFFER_BIT|g.DEPTH_BUFFER_BIT);
 
   let eye, focus;
@@ -790,7 +798,7 @@ $('closeMap').onclick=()=>$('routeMap').close();
 $('back').onclick=()=>go((which-1+views.length)%views.length);
 $('next').onclick=()=>go((which+1)%views.length);
 $('reset').onclick=()=>flyToView(which,false);
-$('sunSlider').oninput=e=>{sunAngleDeg=+e.target.value; computeSun(); request();};
+$('sunSlider').oninput=e=>{sunHour=+e.target.value; computeSun(); request();};
 $('full').hidden=!document.fullscreenEnabled;
 $('full').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();
 document.onfullscreenchange=()=>$('full').textContent=document.fullscreenElement?'ย่อจอ':'เต็มจอ';

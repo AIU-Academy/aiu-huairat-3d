@@ -48,8 +48,8 @@ def build_site_and_gates(mats, bio):
     site.box_bounds(0.0, -1.3, -0.04, 331.0, 0.0, 0.16, "grass")
 
     # Concrete entry bridges over the front drainage canal:
-    # 1) Main Entrance Bridge (X = 148..196)
-    site.box_bounds(148.0, -4.8, 0.02, 196.0, 1.0, 0.28, "concrete_light")
+    # 1) Main Entrance Bridge (X = 151.4..192.6 — matches Main Gate side walls cleanly with zero gap!)
+    site.box_bounds(151.4, -4.8, 0.02, 192.6, 1.0, 0.28, "concrete_light")
     # 2) Small Coffee-Side Gate Bridge (X = 304..315)
     site.box_bounds(304.0, -4.8, 0.02, 315.0, 1.0, 0.28, "concrete_light")
     # (No gate/bridge in front of Dormitories — temporary construction opening removed per user confirmation!)
@@ -137,8 +137,8 @@ def build_site_and_gates(mats, bio):
     for a, b in boundary_segments:
         block_wall_segment(a, b)
 
-    # Front fence (Y = 0.2): Continuous concrete curb + Natural Bamboo screen (NO gate at dormitories!)
-    front_spans = [(0.5, 148.5), (195.5, 300.5), (318.5, 330.5)]
+    # Front fence (Y = 0.2): Continuous concrete curb + Double-layer staggered Bamboo screen joining seamlessly to Main Gate walls (151.4 & 192.6)!
+    front_spans = [(0.5, 151.5), (192.5, 300.5), (318.5, 330.5)]
     for x0, x1 in front_spans:
         fence.box_bounds(x0, 0.05, 0.20, x1, 0.35, 0.62, "concrete_raw")
         fence.bamboo_screen(x0 + 0.15, 0.20, x1 - 0.15, 0.20, 0.60, 2.05, spacing=0.26, pole_r=0.038)
